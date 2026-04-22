@@ -1,6 +1,6 @@
 /**
  * CSE 29: Systems Programming and Software Tools
- * Spring Quarter 2025
+ * Spring Quarter 2026
  * Programming Assignment 2
  *
  * callib.c
@@ -248,7 +248,6 @@ static void shell_show_help(void) {
          "  (r)emove     remove calendar event\n"
          "  (s)earch     search for calendar event by name\n"
          "  (m)ove       reschedule a calendar event\n"
-         "  (d)uplicate  duplicate a calendar event into a different day\n"
          "  (p)rint      display the stored calendar graphically\n"
          "  (l)ist       list the events in the calendar\n"
          "  (q)uit       exit the program\n"
@@ -488,57 +487,6 @@ static void shell_move(void) {
     }
 }
 
-static void shell_duplicate(void) {
-    char *id = readline("Enter the ID of the event to duplicate. If you don't "
-                        "know, enter \"search\" to perform a search by name");
-    CHECK_EOF(id)
-
-    if (strcmp(id, "search") == 0) {
-        free(id);
-        shell_search();
-        shell_duplicate();
-        return;
-    }
-    int idnum;
-    if (sscanf(id, "%d", &idnum) != 1) {
-        puts("Failed to parse input as an integer");
-        free(id);
-        return;
-    }
-    free(id);
-
-    puts("Days of the calendar:");
-    for (int day = 0; day < DAYS_IN_WEEK; day++) {
-        char timebuf[20];
-        strftime(timebuf, sizeof(timebuf), DATE_FORMAT,
-                 localtime(&calendar->days[day].date));
-        printf("%d. %s\n", day, timebuf);
-    }
-    char *daystr = readline("Enter the day to duplicate the event into");
-    CHECK_EOF(daystr);
-    int day;
-    if (sscanf(daystr, "%d", &day) != 1) {
-        puts("Failed to parse input as an integer");
-        free(daystr);
-        return;
-    }
-    if (day < 0 || day >= DAYS_IN_WEEK) {
-        puts("Received day is out of range");
-        free(daystr);
-        return;
-    }
-    free(daystr);
-
-    int result = duplicate_event(calendar, idnum, day);
-    if (result == -1) {
-        puts("Failed due to time conflict");
-    } else if (result == -2) {
-        printf("Failed to find an event with ID %d\n", idnum);
-    } else {
-        printf("Successfully duplicated event %d into ID %d\n", idnum, result);
-    }
-}
-
 #ifndef CALLIB_NOMAIN
 
 int main(int argc, char *argv[]) {
@@ -569,9 +517,6 @@ int main(int argc, char *argv[]) {
             break;
         case 'm':
             shell_move();
-            break;
-        case 'd':
-            shell_duplicate();
             break;
         case 'q':
             free_week(calendar);

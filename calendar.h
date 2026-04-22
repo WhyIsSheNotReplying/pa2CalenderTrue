@@ -8,7 +8,7 @@
  * @file This header file defines the functions and structs for our calendar
  * program.
  *
- * Author: CSE 29 Spring 2025 PA Team
+ * Author: CSE 29 Spring 2025 PA Team (and the PA team from Spring 2026!)
  * April 2026
  *
  */
